@@ -24,78 +24,269 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp {
-    background-color: #F3F6FA;
-}
 
-.block-container {
-    max-width: 1500px;
-    padding-top: 3rem;
-    padding-bottom: 2rem;
-}
-    /* SIDEBAR GIỮ NỀN TRẮNG */
-    [data-testid="stSidebar"] {
-        background-color: #FFFFFF !important;
-        border-right: 1px solid #E3EAF3;
+    /* =====================================
+       MAIN PAGE
+    ====================================== */
+
+    .stApp,
+    [data-testid="stAppViewContainer"] {
+        background-color: #F3F6FA !important;
     }
 
-    /* TIÊU ĐỀ SIDEBAR */
+    .block-container {
+        max-width: 1500px !important;
+        padding-top: 3rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+
+    /* =====================================
+       MAIN TITLE
+    ====================================== */
+
+    .stApp h1,
+    [data-testid="stAppViewContainer"] h1,
+    [data-testid="stHeadingWithActionElements"] h1 {
+        color: #173B70 !important;
+        -webkit-text-fill-color: #173B70 !important;
+
+        font-size: 3.2rem !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+
+        margin-top: 0 !important;
+        margin-bottom: 0.6rem !important;
+    }
+
+
+    /* =====================================
+       OTHER HEADINGS
+    ====================================== */
+
+    .stApp h2,
+    .stApp h3 {
+        color: #173B70 !important;
+        -webkit-text-fill-color: #173B70 !important;
+        font-weight: 700 !important;
+    }
+
+
+    /* =====================================
+       SIDEBAR - WHITE BACKGROUND
+    ====================================== */
+
+    [data-testid="stSidebar"] {
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #E1E8F0 !important;
+    }
+
     [data-testid="stSidebar"] h1,
     [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] h3 {
         color: #173B70 !important;
+        -webkit-text-fill-color: #173B70 !important;
     }
 
-    /* RADIO MENU */
-    [data-testid="stSidebar"] [role="radiogroup"] label {
-        padding: 0.45rem 0.65rem;
-        border-radius: 10px;
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: #294E78 !important;
     }
 
-    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-        background-color: #EAF3FB !important;
-    }
 
-    /* DATE INPUT */
-    [data-testid="stSidebar"] [data-baseweb="input"] > div {
-        background-color: #EAF3FB !important;
-        border: 1px solid #BFD4E8 !important;
-        border-radius: 12px !important;
-    }
+    /* =====================================
+       DATE RANGE - LIGHT BLUE
+    ====================================== */
 
-    /* SELECT / MULTISELECT */
-    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+    [data-testid="stSidebar"]
+    [data-testid="stDateInput"]
+    [data-baseweb="input"] {
+
         background-color: #EAF3FB !important;
         border: 1px solid #BFD4E8 !important;
         border-radius: 12px !important;
     }
 
-    /* INPUT BÊN TRONG */
-    [data-testid="stSidebar"] input {
+
+    [data-testid="stSidebar"]
+    [data-testid="stDateInput"]
+    input {
+
+        background-color: transparent !important;
+        color: #294E78 !important;
+    }
+
+
+    /* =====================================
+       STATE + CATEGORY SELECT BOX
+    ====================================== */
+
+    [data-testid="stSidebar"]
+    [data-testid="stSelectbox"]
+    [data-baseweb="select"] > div,
+
+    [data-testid="stSidebar"]
+    [data-testid="stMultiSelect"]
+    [data-baseweb="select"] > div {
+
+        background-color: #EAF3FB !important;
+        border: 1px solid #BFD4E8 !important;
+        border-radius: 12px !important;
+    }
+
+
+    /* inner input of select */
+    [data-testid="stSidebar"]
+    [data-testid="stSelectbox"] input,
+
+    [data-testid="stSidebar"]
+    [data-testid="stMultiSelect"] input {
+
+        background-color: transparent !important;
+        color: #294E78 !important;
+    }
+
+
+    /* =====================================
+       FORCE ALL FILTER BOX INNER AREAS BLUE
+    ====================================== */
+
+    [data-testid="stSidebar"]
+    div[data-baseweb="select"] {
+
+        background-color: #EAF3FB !important;
+        border-radius: 12px !important;
+    }
+
+
+    [data-testid="stSidebar"]
+    div[data-baseweb="input"] {
+
+        background-color: #EAF3FB !important;
+        border-radius: 12px !important;
+    }
+
+
+    /* =====================================
+       RADIO MENU
+    ====================================== */
+
+    [data-testid="stSidebar"]
+    [role="radiogroup"] label {
+
+        padding: 0.45rem 0.65rem !important;
+        border-radius: 10px !important;
+    }
+
+
+    [data-testid="stSidebar"]
+    [role="radiogroup"] label:hover {
+
         background-color: #EAF3FB !important;
     }
 
-    /* MULTISELECT TAG */
-    [data-testid="stSidebar"] span[data-baseweb="tag"] {
-        background-color: #D6E8F7 !important;
+
+    /* =====================================
+       KPI CARDS
+    ====================================== */
+
+    [data-testid="stMetric"] {
+
+        background-color: #FFFFFF !important;
+        border: 1px solid #DDE7F0 !important;
+
+        border-radius: 18px !important;
+
+        padding: 20px 24px !important;
+
+        min-height: 125px;
+
+        box-shadow:
+            0px 4px 14px
+            rgba(23, 59, 112, 0.06);
+    }
+
+
+    [data-testid="stMetricLabel"] {
+
+        color: #697689 !important;
+    }
+
+
+    [data-testid="stMetricValue"] {
+
         color: #173B70 !important;
+        -webkit-text-fill-color: #173B70 !important;
+
+        font-weight: 800 !important;
     }
 
-    /* DOWNLOAD BUTTON */
-    [data-testid="stSidebar"] .stDownloadButton button {
-        background-color: #5E8FC2 !important;
-        color: white !important;
-        border-radius: 12px !important;
-        border: none !important;
+
+    /* =====================================
+       PLOTLY CARDS
+    ====================================== */
+
+    [data-testid="stPlotlyChart"] {
+
+        background-color: white !important;
+
+        border:
+            1px solid #DDE7F0 !important;
+
+        border-radius:
+            18px !important;
+
+        padding:
+            10px !important;
+
+        box-shadow:
+            0px 4px 14px
+            rgba(23, 59, 112, 0.05);
     }
 
-    [data-testid="stSidebar"] .stDownloadButton button:hover {
-        background-color: #4779AA !important;
+
+    /* =====================================
+       BUTTONS
+    ====================================== */
+
+    .stButton button,
+    .stDownloadButton button {
+
+        background-color:
+            #5E8FC2 !important;
+
+        color:
+            #FFFFFF !important;
+
+        border:
+            none !important;
+
+        border-radius:
+            12px !important;
+
+        font-weight:
+            650 !important;
+    }
+
+
+    .stButton button:hover,
+    .stDownloadButton button:hover {
+
+        background-color:
+            #4779AA !important;
+
+        color:
+            white !important;
+    }
+
+
+    footer {
+        visibility: hidden;
     }
 
     </style>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 # ============================================================
 # DATA PATH
