@@ -24,193 +24,79 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-
-    /* ================================
-       GLOBAL
-    ================================ */
-
     .stApp {
-        background-color: #F3F6FA;
-    }
+    background-color: #F3F6FA;
+}
 
-    .block-container {
-        max-width: 1500px;
-        padding-top: 1.1rem;
-        padding-bottom: 2rem;
-    }
-
-    /* ================================
-       MAIN TITLE
-    ================================ */
-
-    h1 {
-        color: #173B70 !important;
-        font-size: 3.6rem !important;
-        font-weight: 800 !important;
-        line-height: 1.05 !important;
-        margin-bottom: 0.5rem !important;
-        letter-spacing: -0.5px;
-    }
-
-    h2 {
-        color: #234A7C !important;
-        font-weight: 750 !important;
-    }
-
-    h3 {
-        color: #234A7C !important;
-        font-weight: 700 !important;
-    }
-
-    /* Subtitle under main title */
-    [data-testid="stCaptionContainer"] {
-        color: #6B7280;
-        font-size: 1.05rem;
-    }
-
-    /* ================================
-       SIDEBAR
-    ================================ */
-
+.block-container {
+    max-width: 1500px;
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+}
+    /* SIDEBAR GIỮ NỀN TRẮNG */
     [data-testid="stSidebar"] {
-        background-color: #EDF5FC;
-        border-right: 1px solid #D5E3F2;
+        background-color: #FFFFFF !important;
+        border-right: 1px solid #E3EAF3;
     }
 
-    [data-testid="stSidebar"] > div:first-child {
-        padding-top: 1.4rem;
-    }
-
+    /* TIÊU ĐỀ SIDEBAR */
     [data-testid="stSidebar"] h1,
     [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] h3 {
         color: #173B70 !important;
     }
 
-    /* Sidebar normal text */
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] p {
-        color: #24496F !important;
-    }
-
-    /* ================================
-       RADIO NAVIGATION
-    ================================ */
-
-    [data-testid="stSidebar"] [role="radiogroup"] {
-        gap: 0.25rem;
-    }
-
+    /* RADIO MENU */
     [data-testid="stSidebar"] [role="radiogroup"] label {
         padding: 0.45rem 0.65rem;
         border-radius: 10px;
-        transition: 0.2s;
     }
 
     [data-testid="stSidebar"] [role="radiogroup"] label:hover {
-        background-color: #DCEBFA;
+        background-color: #EAF3FB !important;
     }
 
-    /* Radio circle */
-    [data-testid="stSidebar"] input[type="radio"] {
-        accent-color: #5B8FC4 !important;
-    }
-
-    /* ================================
-       SIDEBAR INPUT BOXES
-    ================================ */
-
-    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    /* DATE INPUT */
     [data-testid="stSidebar"] [data-baseweb="input"] > div {
-        background-color: #FFFFFF !important;
-        border-color: #C8D9EA !important;
+        background-color: #EAF3FB !important;
+        border: 1px solid #BFD4E8 !important;
         border-radius: 12px !important;
     }
 
-    [data-testid="stSidebar"] input {
-        background-color: #FFFFFF !important;
+    /* SELECT / MULTISELECT */
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background-color: #EAF3FB !important;
+        border: 1px solid #BFD4E8 !important;
+        border-radius: 12px !important;
     }
 
-    /* Multiselect tags */
+    /* INPUT BÊN TRONG */
+    [data-testid="stSidebar"] input {
+        background-color: #EAF3FB !important;
+    }
+
+    /* MULTISELECT TAG */
     [data-testid="stSidebar"] span[data-baseweb="tag"] {
-        background-color: #DCEBFA !important;
+        background-color: #D6E8F7 !important;
         color: #173B70 !important;
     }
 
-    /* ================================
-       KPI CARDS
-    ================================ */
-
-    [data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #DDE7F0;
-        border-radius: 18px;
-        padding: 20px 24px;
-        min-height: 130px;
-        box-shadow: 0px 4px 14px rgba(23, 59, 112, 0.06);
+    /* DOWNLOAD BUTTON */
+    [data-testid="stSidebar"] .stDownloadButton button {
+        background-color: #5E8FC2 !important;
+        color: white !important;
+        border-radius: 12px !important;
+        border: none !important;
     }
 
-    [data-testid="stMetricLabel"] {
-        color: #687588;
-        font-size: 16px;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #173B70;
-        font-weight: 800;
-        font-size: 31px;
-    }
-
-    /* ================================
-       CHART CARDS
-    ================================ */
-
-    [data-testid="stPlotlyChart"] {
-        background-color: #FFFFFF;
-        border: 1px solid #DDE7F0;
-        border-radius: 18px;
-        padding: 10px;
-        box-shadow: 0px 4px 14px rgba(23, 59, 112, 0.05);
-    }
-
-    /* ================================
-       BUTTONS
-    ================================ */
-
-    .stButton button,
-    .stDownloadButton button {
-        background-color: #4F86B9;
-        color: #FFFFFF;
-        border: none;
-        border-radius: 11px;
-        font-weight: 650;
-        padding: 0.65rem 1rem;
-    }
-
-    .stButton button:hover,
-    .stDownloadButton button:hover {
-        background-color: #3D73A7;
-        color: #FFFFFF;
-    }
-
-    /* ================================
-       DATAFRAME
-    ================================ */
-
-    [data-testid="stDataFrame"] {
-        border-radius: 14px;
-        overflow: hidden;
-    }
-
-    footer {
-        visibility: hidden;
+    [data-testid="stSidebar"] .stDownloadButton button:hover {
+        background-color: #4779AA !important;
     }
 
     </style>
     """,
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
-
 # ============================================================
 # DATA PATH
 # ============================================================
