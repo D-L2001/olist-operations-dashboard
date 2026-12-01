@@ -56,6 +56,28 @@ def delay_band(days_late):
 
 BAND_ORDER = ["On time", "1-7 days late", "8-30 days late", "30+ days late"]
 
+def ai_summary(facts):
+    """Ask Gemini for a short summary. Only summary numbers are sent, never raw data."""
+    try:
+        key = st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        return "No API key found. Add GEMINI_API_KEY in the app Secrets."
+    model = st.secrets.get("GEMINI_MODEL", "gemini-3.5-flash")
+    prompt = (
+        "You are an analyst writing for the COO of Olist, a Brazilian online marketplace. "
+        "Use ONLY the numbers below and do not invent any other number. "
+        "Write 4 short bullet points in simple English: what stands out, "
+        "one possible risk, and one suggested action. "
+        "Late delivery is associated with low reviews, but this does not prove it is the only cause.\n\n"
+        + facts
+    )
+    try:
+        from google import genai
+        client = genai.Client(api_key=key)
+        return client.models.generate_content(model=model, contents=prompt).text
+    except Exception as e:
+        return f"The AI request failed: {e}"
+        
 data = load_data()
 all_orders = order_table(data)
 
@@ -69,7 +91,7 @@ def dashboard():
     st.title("Late Deliveries, Low Stars: Operations Dashboard")
     st.caption("Olist, Brazilian e-commerce, delivered orders 2016-2018. "
                "Use the filters in the sidebar; every number and chart updates.")
-
+    
     st.sidebar.header("Filters")
     min_d = data["order_purchase_timestamp"].min().date()
     max_d = data["order_purchase_timestamp"].max().date()
@@ -173,6 +195,26 @@ def dashboard():
     st.caption(f"{len(f):,} item rows from {len(orders):,} orders in this download.")
 
 
+    # AI analysis
+    st.subheader("4. AI analysis")
+    st.caption("Sends only the summary numbers for the current filters to Gemini (no raw data).")
+    if st.button("Explain these results"):
+        top3 = by_state.sort_values("late_rate", ascending=False).head(3)
+        facts = [
+            f"Orders: {len(orders):,}",
+            f"Revenue (BRL): {f['price'].sum():,.0f}",
+            f"On-time rate: {(1 - orders['is_late'].mean()) * 100:.1f}%",
+        ]
+        if len(reviewed):
+            facts.append(f"Average review: {reviewed['review_score'].mean():.2f}")
+            facts.append("Average review by delay: " + ", ".join(
+                f"{r.band} {r.mean:.2f}" for r in by_band.itertuples()))
+        if len(top3):
+            facts.append("States with the highest late rate: " + ", ".join(
+                f"{r.state} {r.late_rate:.1f}% ({r.orders} orders)" for r in top3.itertuples()))
+        with st.spinner("Asking Gemini..."):
+            st.write(ai_summary("\n".join(facts)))
+        st.caption("AI-written summary. Check it against the charts and KPIs above before using it.")
 
 # ------------------------------------------------------- cleaning page ----
 # The cleaning log is copied from section 10 of the notebook (olist_analysis.ipynb).
