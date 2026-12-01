@@ -19,7 +19,7 @@ st.set_page_config(
 )
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-DATA_DIR = ROOT / "data"
+
 
 REQUIRED_COLUMNS = {
     "order_id",
