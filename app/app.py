@@ -1,4 +1,11 @@
+# ============================================================
+# OLIST OPERATIONS DASHBOARD
+# Team 2 - Pandas Pioneers
+# ============================================================
+
 from pathlib import Path
+import time
+import random
 
 import pandas as pd
 import plotly.express as px
@@ -7,7 +14,7 @@ from scipy import stats
 
 
 # ============================================================
-# PAGE CONFIG
+# 1. PAGE CONFIG
 # ============================================================
 
 st.set_page_config(
@@ -18,16 +25,14 @@ st.set_page_config(
 
 
 # ============================================================
-# CUSTOM CSS
+# 2. CUSTOM UI / CSS
 # ============================================================
 
 st.markdown(
     """
     <style>
 
-    /* =====================================
-       MAIN PAGE
-    ====================================== */
+    /* ---------- MAIN PAGE ---------- */
 
     .stApp,
     [data-testid="stAppViewContainer"] {
@@ -41,28 +46,20 @@ st.markdown(
     }
 
 
-    /* =====================================
-       MAIN TITLE
-    ====================================== */
+    /* ---------- MAIN TITLE ---------- */
 
     .stApp h1,
     [data-testid="stAppViewContainer"] h1,
     [data-testid="stHeadingWithActionElements"] h1 {
         color: #173B70 !important;
         -webkit-text-fill-color: #173B70 !important;
-
-        font-size: 3.2rem !important;
+        font-size: 3.25rem !important;
         font-weight: 800 !important;
-        line-height: 1.1 !important;
-
+        line-height: 1.08 !important;
         margin-top: 0 !important;
         margin-bottom: 0.6rem !important;
+        letter-spacing: -0.7px;
     }
-
-
-    /* =====================================
-       OTHER HEADINGS
-    ====================================== */
 
     .stApp h2,
     .stApp h3 {
@@ -72,13 +69,15 @@ st.markdown(
     }
 
 
-    /* =====================================
-       SIDEBAR - WHITE BACKGROUND
-    ====================================== */
+    /* ---------- SIDEBAR ---------- */
 
     [data-testid="stSidebar"] {
         background-color: #FFFFFF !important;
         border-right: 1px solid #E1E8F0 !important;
+    }
+
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.5rem !important;
     }
 
     [data-testid="stSidebar"] h1,
@@ -94,189 +93,124 @@ st.markdown(
     }
 
 
-    /* =====================================
-       DATE RANGE - LIGHT BLUE
-    ====================================== */
+    /* ---------- RADIO NAVIGATION ---------- */
+
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        padding: 0.48rem 0.65rem !important;
+        border-radius: 10px !important;
+        transition: 0.2s;
+    }
+
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background-color: #EAF3FB !important;
+    }
+
+
+    /* ---------- DATE FILTER ---------- */
 
     [data-testid="stSidebar"]
     [data-testid="stDateInput"]
     [data-baseweb="input"] {
-
         background-color: #EAF3FB !important;
         border: 1px solid #BFD4E8 !important;
         border-radius: 12px !important;
     }
-
 
     [data-testid="stSidebar"]
     [data-testid="stDateInput"]
     input {
-
-        background-color: transparent !important;
+        background-color: #EAF3FB !important;
         color: #294E78 !important;
     }
 
 
-    /* =====================================
-       STATE + CATEGORY SELECT BOX
-    ====================================== */
+    /* ---------- SELECT / MULTISELECT FILTER ---------- */
 
     [data-testid="stSidebar"]
-    [data-testid="stSelectbox"]
-    [data-baseweb="select"] > div,
+    div[data-baseweb="select"] {
+        background-color: #EAF3FB !important;
+        border-radius: 12px !important;
+    }
 
     [data-testid="stSidebar"]
-    [data-testid="stMultiSelect"]
     [data-baseweb="select"] > div {
-
         background-color: #EAF3FB !important;
         border: 1px solid #BFD4E8 !important;
         border-radius: 12px !important;
     }
 
-
-    /* inner input of select */
     [data-testid="stSidebar"]
-    [data-testid="stSelectbox"] input,
-
-    [data-testid="stSidebar"]
-    [data-testid="stMultiSelect"] input {
-
-        background-color: transparent !important;
+    [data-baseweb="select"] input {
+        background-color: #EAF3FB !important;
         color: #294E78 !important;
     }
 
-
-    /* =====================================
-       FORCE ALL FILTER BOX INNER AREAS BLUE
-    ====================================== */
-
     [data-testid="stSidebar"]
-    div[data-baseweb="select"] {
-
-        background-color: #EAF3FB !important;
-        border-radius: 12px !important;
+    span[data-baseweb="tag"] {
+        background-color: #D8EAF9 !important;
+        color: #173B70 !important;
     }
 
 
-    [data-testid="stSidebar"]
-    div[data-baseweb="input"] {
-
-        background-color: #EAF3FB !important;
-        border-radius: 12px !important;
-    }
-
-
-    /* =====================================
-       RADIO MENU
-    ====================================== */
-
-    [data-testid="stSidebar"]
-    [role="radiogroup"] label {
-
-        padding: 0.45rem 0.65rem !important;
-        border-radius: 10px !important;
-    }
-
-
-    [data-testid="stSidebar"]
-    [role="radiogroup"] label:hover {
-
-        background-color: #EAF3FB !important;
-    }
-
-
-    /* =====================================
-       KPI CARDS
-    ====================================== */
+    /* ---------- KPI CARDS ---------- */
 
     [data-testid="stMetric"] {
-
         background-color: #FFFFFF !important;
         border: 1px solid #DDE7F0 !important;
-
         border-radius: 18px !important;
-
         padding: 20px 24px !important;
-
-        min-height: 125px;
-
-        box-shadow:
-            0px 4px 14px
-            rgba(23, 59, 112, 0.06);
+        min-height: 125px !important;
+        box-shadow: 0 4px 14px rgba(23, 59, 112, 0.06);
     }
-
 
     [data-testid="stMetricLabel"] {
-
         color: #697689 !important;
+        font-size: 16px !important;
     }
-
 
     [data-testid="stMetricValue"] {
-
         color: #173B70 !important;
         -webkit-text-fill-color: #173B70 !important;
-
         font-weight: 800 !important;
+        font-size: 30px !important;
     }
 
 
-    /* =====================================
-       PLOTLY CARDS
-    ====================================== */
+    /* ---------- CHART CARDS ---------- */
 
     [data-testid="stPlotlyChart"] {
-
-        background-color: white !important;
-
-        border:
-            1px solid #DDE7F0 !important;
-
-        border-radius:
-            18px !important;
-
-        padding:
-            10px !important;
-
-        box-shadow:
-            0px 4px 14px
-            rgba(23, 59, 112, 0.05);
+        background-color: #FFFFFF !important;
+        border: 1px solid #DDE7F0 !important;
+        border-radius: 18px !important;
+        padding: 10px !important;
+        box-shadow: 0 4px 14px rgba(23, 59, 112, 0.05);
     }
 
 
-    /* =====================================
-       BUTTONS
-    ====================================== */
+    /* ---------- BUTTONS ---------- */
 
     .stButton button,
     .stDownloadButton button {
-
-        background-color:
-            #5E8FC2 !important;
-
-        color:
-            #FFFFFF !important;
-
-        border:
-            none !important;
-
-        border-radius:
-            12px !important;
-
-        font-weight:
-            650 !important;
+        background-color: #5E8FC2 !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 12px !important;
+        font-weight: 650 !important;
+        min-height: 46px;
     }
-
 
     .stButton button:hover,
     .stDownloadButton button:hover {
+        background-color: #4779AA !important;
+        color: #FFFFFF !important;
+    }
 
-        background-color:
-            #4779AA !important;
 
-        color:
-            white !important;
+    /* ---------- TABLE ---------- */
+
+    [data-testid="stDataFrame"] {
+        border-radius: 14px;
+        overflow: hidden;
     }
 
 
@@ -288,15 +222,24 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
 # ============================================================
-# DATA PATH
+# 3. DATA PATH
+# Repo structure:
+#
+# root/
+# ├── app/
+# │   └── app.py
+# └── data/
+#     └── app_data.csv.gz
 # ============================================================
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 # ============================================================
-# LOAD DATA
+# 4. LOAD DATA
 # ============================================================
 
 @st.cache_data
@@ -314,8 +257,8 @@ def load_data():
     else:
         st.error(
             "Data file not found. "
-            "Please place app_data.csv or app_data.csv.gz "
-            "inside the data/ folder."
+            "Please put app_data.csv or app_data.csv.gz "
+            "inside the data folder."
         )
         st.stop()
 
@@ -332,12 +275,12 @@ def load_data():
     ]
 
     missing = [
-        c for c in required_columns
-        if c not in df.columns
+        column
+        for column in required_columns
+        if column not in df.columns
     ]
 
     if missing:
-
         st.error(
             "Missing columns: "
             + ", ".join(missing)
@@ -350,31 +293,30 @@ def load_data():
 
         st.stop()
 
+    # Dates
     df["order_purchase_timestamp"] = pd.to_datetime(
         df["order_purchase_timestamp"],
-        errors="coerce"
+        errors="coerce",
     )
 
-    df["price"] = pd.to_numeric(
-        df["price"],
-        errors="coerce"
-    )
+    # Numeric columns
+    for column in [
+        "price",
+        "days_late",
+        "review_score",
+    ]:
+        df[column] = pd.to_numeric(
+            df[column],
+            errors="coerce",
+        )
 
-    df["days_late"] = pd.to_numeric(
-        df["days_late"],
-        errors="coerce"
-    )
-
-    df["review_score"] = pd.to_numeric(
-        df["review_score"],
-        errors="coerce"
-    )
-
+    # Boolean column
     if df["is_late"].dtype == "object":
 
         df["is_late"] = (
             df["is_late"]
             .astype(str)
+            .str.strip()
             .str.lower()
             .map(
                 {
@@ -395,8 +337,10 @@ def load_data():
     df["category"] = (
         df["category"]
         .fillna("unknown")
+        .astype(str)
     )
 
+    # Month
     df["month"] = (
         df["order_purchase_timestamp"]
         .dt.to_period("M")
@@ -407,7 +351,7 @@ def load_data():
 
 
 # ============================================================
-# ONE ROW PER ORDER
+# 5. COLLAPSE ITEM ROWS TO ONE ROW PER ORDER
 # ============================================================
 
 def make_order_table(items):
@@ -415,49 +359,47 @@ def make_order_table(items):
     if items.empty:
         return pd.DataFrame()
 
-    result = (
+    return (
         items
         .groupby(
             "order_id",
-            as_index=False
+            as_index=False,
         )
         .agg(
             order_purchase_timestamp=(
                 "order_purchase_timestamp",
-                "first"
+                "first",
             ),
             month=(
                 "month",
-                "first"
+                "first",
             ),
             customer_state=(
                 "customer_state",
-                "first"
+                "first",
             ),
             is_late=(
                 "is_late",
-                "first"
+                "first",
             ),
             days_late=(
                 "days_late",
-                "first"
+                "first",
             ),
             review_score=(
                 "review_score",
-                "first"
+                "first",
             ),
             revenue=(
                 "price",
-                "sum"
+                "sum",
             ),
         )
     )
 
-    return result
-
 
 # ============================================================
-# DELAY BAND
+# 6. DELAY BAND
 # ============================================================
 
 def delay_band(days_late):
@@ -468,13 +410,14 @@ def delay_band(days_late):
     if days_late <= 0:
         return "On time"
 
-    if days_late <= 7:
+    elif days_late <= 7:
         return "1-7 days late"
 
-    if days_late <= 30:
+    elif days_late <= 30:
         return "8-30 days late"
 
-    return "30+ days late"
+    else:
+        return "30+ days late"
 
 
 DELAY_ORDER = [
@@ -486,11 +429,8 @@ DELAY_ORDER = [
 
 
 # ============================================================
-# AI SUMMARY
+# 7. GEMINI AI
 # ============================================================
-
-import time
-import random
 
 def ai_summary(facts):
 
@@ -499,87 +439,145 @@ def ai_summary(facts):
 
     except Exception:
         return (
-            "Gemini API key is not configured. "
+            "AI is not configured yet. "
             "Please add GEMINI_API_KEY in Streamlit Secrets."
         )
 
     try:
         from google import genai
 
-        model_name = st.secrets.get(
-            "GEMINI_MODEL",
-            "gemini-3.8-flash"
+    except ImportError:
+        return (
+            "google-genai is not installed. "
+            "Add google-genai to requirements.txt."
         )
 
-        client = genai.Client(
-            api_key=api_key
-        )
+    model_name = st.secrets.get(
+        "GEMINI_MODEL",
+        "gemini-3.7-flash",
+    )
 
-        prompt = f"""
-You are a business analyst supporting the COO of Olist.
+    client = genai.Client(
+        api_key=api_key
+    )
+
+    prompt = f"""
+You are a business analyst supporting the COO of Olist,
+a Brazilian e-commerce marketplace.
 
 Use ONLY the figures below.
-Do not invent any numbers.
+Do not invent any values.
 
-Write four short bullet points:
+Write exactly four concise bullet points in simple English:
+
 1. Main finding
 2. Main operational risk
 3. Recommended action
 4. Interpretation caution
 
+Important:
 Late delivery is associated with lower reviews,
-but association does not prove causation.
+but this does not prove causation.
 
-DATA:
+CURRENT DASHBOARD DATA
+
 {facts}
 """
 
-        max_retries = 3
+    max_retries = 3
 
-        for attempt in range(max_retries):
+    for attempt in range(max_retries):
 
-            try:
+        try:
 
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt
-                )
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
 
+            if response.text:
                 return response.text
 
-            except Exception as e:
+            return (
+                "Gemini returned an empty response. "
+                "Please try again."
+            )
 
-                error_text = str(e)
+        except Exception as e:
 
-                if "503" in error_text or "UNAVAILABLE" in error_text:
+            error_text = str(e)
 
-                    if attempt < max_retries - 1:
+            is_temporary = (
+                "503" in error_text
+                or "UNAVAILABLE" in error_text
+                or "high demand" in error_text.lower()
+            )
 
-                        wait_time = (2 ** attempt) + random.random()
+            if (
+                is_temporary
+                and attempt < max_retries - 1
+            ):
 
-                        time.sleep(wait_time)
+                wait_seconds = (
+                    2 ** attempt
+                    + random.uniform(0.2, 0.8)
+                )
 
-                        continue
+                time.sleep(wait_seconds)
+                continue
 
-                raise e
+            if is_temporary:
+                return (
+                    "Gemini is temporarily busy because of high demand. "
+                    "Please click the AI button again later."
+                )
 
-    except Exception as e:
-
-        return (
-            "AI analysis is temporarily unavailable. "
-            "Gemini may be experiencing high demand. "
-            "Please try again shortly.\n\n"
-            f"Technical detail: {e}"
-        )
+            return (
+                "AI analysis unavailable.\n\n"
+                f"Technical detail: {e}"
+            )
 
 
 # ============================================================
-# DASHBOARD
+# 8. LOAD MAIN DATA
+# ============================================================
+
+DATA = load_data()
+ALL_ORDERS = make_order_table(DATA)
+
+
+# ============================================================
+# 9. SIDEBAR NAVIGATION
+# ============================================================
+
+st.sidebar.markdown(
+    "## 📦 Olist Operations"
+)
+
+page = st.sidebar.radio(
+    "Page",
+    [
+        "Dashboard",
+        "Statistical Test",
+        "Seller Lookup",
+        "Data Cleaning",
+    ],
+)
+
+
+# ============================================================
+# 10. DASHBOARD
 # ============================================================
 
 if page == "Dashboard":
 
-    st.title("Olist Operations Dashboard")
+    # --------------------------------------------------------
+    # HEADER
+    # --------------------------------------------------------
+
+    st.title(
+        "Olist Operations Dashboard"
+    )
 
     st.caption(
         "Late Deliveries, Low Stars · "
@@ -587,10 +585,12 @@ if page == "Dashboard":
     )
 
     # --------------------------------------------------------
-    # FILTERS
+    # SIDEBAR FILTERS
     # --------------------------------------------------------
 
-    st.sidebar.markdown("## Filters")
+    st.sidebar.markdown(
+        "## Filters"
+    )
 
     min_date = (
         DATA["order_purchase_timestamp"]
@@ -606,7 +606,10 @@ if page == "Dashboard":
 
     selected_dates = st.sidebar.date_input(
         "Date range",
-        value=(min_date, max_date),
+        value=(
+            min_date,
+            max_date,
+        ),
         min_value=min_date,
         max_value=max_date,
     )
@@ -618,10 +621,12 @@ if page == "Dashboard":
         .unique()
     )
 
-    selected_states = st.sidebar.multiselect(
-        "State",
-        state_options,
-        placeholder="All states",
+    selected_states = (
+        st.sidebar.multiselect(
+            "State",
+            state_options,
+            placeholder="All states",
+        )
     )
 
     category_options = sorted(
@@ -631,28 +636,33 @@ if page == "Dashboard":
         .unique()
     )
 
-    selected_categories = st.sidebar.multiselect(
-        "Product category",
-        category_options,
-        placeholder="All categories",
+    selected_categories = (
+        st.sidebar.multiselect(
+            "Product category",
+            category_options,
+            placeholder="All categories",
+        )
     )
 
     # --------------------------------------------------------
-    # FILTER DATA
+    # APPLY FILTERS
     # --------------------------------------------------------
 
     filtered = DATA.copy()
 
     if (
-        isinstance(selected_dates, (list, tuple))
+        isinstance(
+            selected_dates,
+            (list, tuple),
+        )
         and len(selected_dates) == 2
     ):
 
-        start = pd.Timestamp(
+        start_date = pd.Timestamp(
             selected_dates[0]
         )
 
-        end = (
+        end_date = (
             pd.Timestamp(
                 selected_dates[1]
             )
@@ -661,13 +671,17 @@ if page == "Dashboard":
 
         filtered = filtered[
             (
-                filtered["order_purchase_timestamp"]
-                >= start
+                filtered[
+                    "order_purchase_timestamp"
+                ]
+                >= start_date
             )
             &
             (
-                filtered["order_purchase_timestamp"]
-                < end
+                filtered[
+                    "order_purchase_timestamp"
+                ]
+                < end_date
             )
         ]
 
@@ -688,19 +702,21 @@ if page == "Dashboard":
     if filtered.empty:
 
         st.warning(
-            "No data matches the current filters."
+            "No orders match the current filters."
         )
 
         st.stop()
 
-    orders = make_order_table(filtered)
+    orders = make_order_table(
+        filtered
+    )
 
     reviewed = orders.dropna(
         subset=["review_score"]
     )
 
     # --------------------------------------------------------
-    # KPI
+    # KPIs
     # --------------------------------------------------------
 
     total_orders = len(orders)
@@ -725,98 +741,105 @@ if page == "Dashboard":
         .mean()
     )
 
-    c1, c2, c3, c4 = st.columns(
+    k1, k2, k3, k4 = st.columns(
         4,
-        gap="medium"
+        gap="medium",
     )
 
-    c1.metric(
+    k1.metric(
         "Orders",
-        f"{total_orders:,}"
+        f"{total_orders:,}",
     )
 
-    c2.metric(
+    k2.metric(
         "Revenue",
-        f"{total_revenue / 1_000_000:.1f}M BRL"
+        f"{total_revenue / 1_000_000:.1f}M BRL",
     )
 
-    c3.metric(
+    k3.metric(
         "On-time rate",
-        f"{on_time_rate:.1f}%"
+        f"{on_time_rate:.1f}%",
     )
 
-    c4.metric(
+    k4.metric(
         "Avg review",
         (
             f"{avg_review:.2f}"
             if pd.notna(avg_review)
             else "N/A"
-        )
+        ),
     )
 
     st.write("")
 
     # --------------------------------------------------------
-    # MONTHLY DATA
+    # MONTHLY TREND
     # --------------------------------------------------------
 
     monthly = (
         orders
         .groupby(
             "month",
-            as_index=False
+            as_index=False,
         )
         .agg(
             orders=(
                 "order_id",
-                "count"
+                "count",
             ),
             revenue=(
                 "revenue",
-                "sum"
+                "sum",
             ),
         )
         .sort_values("month")
     )
 
+    # 2016 is almost empty
     monthly = monthly[
         monthly["month"]
-        >= pd.Timestamp("2017-01-01")
+        >= pd.Timestamp(
+            "2017-01-01"
+        )
     ]
 
-    monthly["3-month average"] = (
+    monthly[
+        "3-month average"
+    ] = (
         monthly["orders"]
         .rolling(3)
         .mean()
     )
 
     # --------------------------------------------------------
-    # STATE DATA
+    # STATE SUMMARY
     # --------------------------------------------------------
 
     state_summary = (
         orders
         .groupby(
             "customer_state",
-            as_index=False
+            as_index=False,
         )
         .agg(
             orders=(
                 "order_id",
-                "count"
+                "count",
             ),
             late_orders=(
                 "is_late",
-                "sum"
+                "sum",
             ),
             late_rate=(
                 "is_late",
-                "mean"
+                "mean",
             ),
         )
     )
 
-    state_summary["late_rate"] *= 100
+    state_summary[
+        "late_rate"
+    ] *= 100
 
     state_chart = (
         state_summary[
@@ -825,19 +848,23 @@ if page == "Dashboard":
         ]
         .sort_values(
             "late_rate",
-            ascending=False
+            ascending=False,
         )
         .head(10)
     )
 
     # --------------------------------------------------------
-    # REVIEW DATA
+    # REVIEW BY DELAY
     # --------------------------------------------------------
 
     review_delay = reviewed.copy()
 
-    review_delay["delay_group"] = (
-        review_delay["days_late"]
+    review_delay[
+        "delay_group"
+    ] = (
+        review_delay[
+            "days_late"
+        ]
         .apply(delay_band)
     )
 
@@ -846,16 +873,15 @@ if page == "Dashboard":
         .groupby(
             "delay_group",
             as_index=False,
-            observed=False
         )
         .agg(
             average_review=(
                 "review_score",
-                "mean"
+                "mean",
             ),
             orders=(
                 "order_id",
-                "count"
+                "count",
             ),
         )
     )
@@ -863,41 +889,45 @@ if page == "Dashboard":
     review_summary[
         "delay_group"
     ] = pd.Categorical(
-        review_summary["delay_group"],
+        review_summary[
+            "delay_group"
+        ],
         categories=DELAY_ORDER,
         ordered=True,
     )
 
     review_summary = (
         review_summary
-        .sort_values("delay_group")
+        .sort_values(
+            "delay_group"
+        )
     )
 
     # --------------------------------------------------------
-    # CATEGORY DATA
+    # CATEGORY SUMMARY
     # --------------------------------------------------------
 
     category_summary = (
         filtered
         .groupby(
             "category",
-            as_index=False
+            as_index=False,
         )["price"]
         .sum()
         .sort_values(
             "price",
-            ascending=False
+            ascending=False,
         )
         .head(10)
     )
 
     # ========================================================
-    # ROW 1
+    # CHART ROW 1
     # ========================================================
 
     left, right = st.columns(
         2,
-        gap="medium"
+        gap="medium",
     )
 
     fig_month = px.line(
@@ -905,7 +935,7 @@ if page == "Dashboard":
         x="month",
         y=[
             "orders",
-            "3-month average"
+            "3-month average",
         ],
         markers=True,
         title="Monthly trend",
@@ -915,35 +945,41 @@ if page == "Dashboard":
             "variable": "",
         },
         color_discrete_sequence=[
-            "#193B70",
-            "#5E86B8"
+            "#173B70",
+            "#6995C7",
         ],
     )
 
     fig_month.update_traces(
-        line=dict(width=3)
+        line=dict(
+            width=3
+        )
     )
 
     fig_month.update_layout(
         height=390,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
         margin=dict(
-            l=30,
+            l=35,
             r=20,
-            t=60,
-            b=30
+            t=65,
+            b=35,
         ),
         legend=dict(
             orientation="h",
             y=1.12,
             x=0,
         ),
+        title_font=dict(
+            color="#173B70",
+            size=21,
+        ),
     )
 
     left.plotly_chart(
         fig_month,
-        use_container_width=True
+        use_container_width=True,
     )
 
     fig_state = px.bar(
@@ -962,7 +998,7 @@ if page == "Dashboard":
                 "",
         },
         color_discrete_sequence=[
-            "#37699B"
+            "#5E8FC2"
         ],
     )
 
@@ -973,28 +1009,32 @@ if page == "Dashboard":
 
     fig_state.update_layout(
         height=390,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
         margin=dict(
-            l=30,
-            r=40,
-            t=60,
-            b=30
+            l=35,
+            r=45,
+            t=65,
+            b=35,
+        ),
+        title_font=dict(
+            color="#173B70",
+            size=21,
         ),
     )
 
     right.plotly_chart(
         fig_state,
-        use_container_width=True
+        use_container_width=True,
     )
 
     # ========================================================
-    # ROW 2
+    # CHART ROW 2
     # ========================================================
 
     left, right = st.columns(
         2,
-        gap="medium"
+        gap="medium",
     )
 
     fig_review = px.bar(
@@ -1009,7 +1049,7 @@ if page == "Dashboard":
                 "Average review",
         },
         color_discrete_sequence=[
-            "#4C7FB3"
+            "#6995C7"
         ],
     )
 
@@ -1024,25 +1064,28 @@ if page == "Dashboard":
 
     fig_review.update_layout(
         height=390,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
         margin=dict(
-            l=30,
+            l=35,
             r=20,
-            t=60,
-            b=30
+            t=65,
+            b=35,
+        ),
+        title_font=dict(
+            color="#173B70",
+            size=21,
         ),
     )
 
     left.plotly_chart(
         fig_review,
-        use_container_width=True
+        use_container_width=True,
     )
 
     fig_category = px.bar(
-        category_summary.sort_values(
-            "price"
-        ),
+        category_summary
+        .sort_values("price"),
         x="price",
         y="category",
         orientation="h",
@@ -1054,25 +1097,29 @@ if page == "Dashboard":
                 "",
         },
         color_discrete_sequence=[
-            "#234A7C"
+            "#173B70"
         ],
     )
 
     fig_category.update_layout(
         height=390,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
         margin=dict(
-            l=30,
+            l=35,
             r=20,
-            t=60,
-            b=30
+            t=65,
+            b=35,
+        ),
+        title_font=dict(
+            color="#173B70",
+            size=21,
         ),
     )
 
     right.plotly_chart(
         fig_category,
-        use_container_width=True
+        use_container_width=True,
     )
 
     # ========================================================
@@ -1098,7 +1145,7 @@ if page == "Dashboard":
             state_summary
             .sort_values(
                 "late_rate",
-                ascending=False
+                ascending=False,
             )
             .head(3)
         )
@@ -1145,62 +1192,70 @@ if page == "Dashboard":
             )
 
         with st.spinner(
-            "Gemini is analysing the dashboard..."
+            "Gemini is analysing the current results..."
         ):
 
-            ai_result = ai_summary(
+            result = ai_summary(
                 "\n".join(facts)
             )
 
-        st.markdown(ai_result)
+        st.markdown(result)
 
         st.caption(
             "AI-generated interpretation. "
-            "Check it against the charts "
+            "Always verify it against the charts "
             "before using it in the report."
         )
 
     # ========================================================
-    # DOWNLOAD
+    # CSV DOWNLOAD
     # ========================================================
 
     st.sidebar.divider()
 
-    download_data = (
+    csv_data = (
         filtered
         .drop(
             columns=["month"],
-            errors="ignore"
+            errors="ignore",
         )
-        .to_csv(index=False)
+        .to_csv(
+            index=False
+        )
         .encode("utf-8")
     )
 
     st.sidebar.download_button(
         "⬇ Download CSV",
-        data=download_data,
-        file_name="olist_filtered_data.csv",
+        data=csv_data,
+        file_name=(
+            "olist_filtered_data.csv"
+        ),
         mime="text/csv",
         use_container_width=True,
     )
 
 
 # ============================================================
-# STATISTICAL TEST
+# 11. STATISTICAL TEST
 # ============================================================
 
 elif page == "Statistical Test":
 
-    st.title("Statistical Test")
+    st.title(
+        "Statistical Test"
+    )
 
     st.caption(
-        "Does late delivery relate to lower customer review scores?"
+        "Do late deliveries receive significantly lower customer reviews?"
     )
 
     review_data = (
         ALL_ORDERS
         .dropna(
-            subset=["review_score"]
+            subset=[
+                "review_score"
+            ]
         )
     )
 
@@ -1229,31 +1284,33 @@ elif page == "Statistical Test":
         - late_mean
     )
 
-    t_stat, p_value = stats.ttest_ind(
-        late_scores,
-        ontime_scores,
-        equal_var=False,
-        nan_policy="omit",
+    t_stat, p_value = (
+        stats.ttest_ind(
+            late_scores,
+            ontime_scores,
+            equal_var=False,
+            nan_policy="omit",
+        )
     )
 
     c1, c2, c3 = st.columns(
         3,
-        gap="medium"
+        gap="medium",
     )
 
     c1.metric(
         "On-time review",
-        f"{ontime_mean:.2f}"
+        f"{ontime_mean:.2f}",
     )
 
     c2.metric(
         "Late review",
-        f"{late_mean:.2f}"
+        f"{late_mean:.2f}",
     )
 
     c3.metric(
         "Review gap",
-        f"{gap:.2f} stars"
+        f"{gap:.2f} stars",
     )
 
     st.write("")
@@ -1289,14 +1346,13 @@ elif page == "Statistical Test":
 
         st.success(
             "Late deliveries are associated with "
-            "significantly lower review scores "
+            "significantly lower customer review scores "
             "(Welch t-test, p < 0.001)."
         )
 
     st.warning(
         "Association does not prove causation. "
-        "Other issues such as product damage or "
-        "service quality may also affect reviews."
+        "Other factors may also affect review scores."
     )
 
     comparison = pd.DataFrame(
@@ -1312,88 +1368,98 @@ elif page == "Statistical Test":
         }
     )
 
-    fig = px.bar(
+    fig_test = px.bar(
         comparison,
         x="Delivery",
         y="Average review",
         text="Average review",
-        title="Review score: on-time vs late",
+        title=(
+            "Average review: "
+            "on-time vs late"
+        ),
         color_discrete_sequence=[
-            "#234A7C"
+            "#5E8FC2"
         ],
     )
 
-    fig.update_traces(
+    fig_test.update_traces(
         texttemplate="%{text:.2f}",
         textposition="outside",
     )
 
-    fig.update_yaxes(
+    fig_test.update_yaxes(
         range=[0, 5]
     )
 
-    fig.update_layout(
+    fig_test.update_layout(
         height=420,
         plot_bgcolor="white",
         paper_bgcolor="white",
+        title_font=dict(
+            color="#173B70"
+        ),
     )
 
     st.plotly_chart(
-        fig,
-        use_container_width=True
+        fig_test,
+        use_container_width=True,
     )
 
 
 # ============================================================
-# SELLER LOOKUP
+# 12. SELLER LOOKUP
 # ============================================================
 
 elif page == "Seller Lookup":
 
-    st.title("Seller Lookup")
-
-    st.caption(
-        "Compare an individual seller with "
-        "the Olist platform average."
+    st.title(
+        "Seller Lookup"
     )
 
+    st.caption(
+        "Compare one seller's delivery and review performance "
+        "with the overall platform."
+    )
+
+    # One row per seller/order
     seller_orders = (
         DATA
         .groupby(
             [
                 "seller_id",
-                "order_id"
+                "order_id",
             ],
-            as_index=False
+            as_index=False,
         )
         .agg(
             is_late=(
                 "is_late",
-                "first"
+                "first",
             ),
             review_score=(
                 "review_score",
-                "first"
+                "first",
             ),
             revenue=(
                 "price",
-                "sum"
+                "sum",
             ),
             days_late=(
                 "days_late",
-                "first"
+                "first",
             ),
             purchase_date=(
                 "order_purchase_timestamp",
-                "first"
+                "first",
             ),
         )
     )
 
     seller_counts = (
         seller_orders
-        .groupby("seller_id")
-        ["order_id"]
+        .groupby("seller_id")[
+            "order_id"
+        ]
         .nunique()
         .sort_values(
             ascending=False
@@ -1407,7 +1473,7 @@ elif page == "Seller Lookup":
         value=30,
     )
 
-    eligible = (
+    eligible_sellers = (
         seller_counts[
             seller_counts
             >= min_orders
@@ -1416,20 +1482,20 @@ elif page == "Seller Lookup":
         .tolist()
     )
 
-    if not eligible:
+    if not eligible_sellers:
 
         st.warning(
-            "No seller meets this threshold."
+            "No seller meets this minimum order threshold."
         )
 
         st.stop()
 
     selected_seller = st.selectbox(
         "Select seller",
-        eligible,
-        format_func=lambda x: (
-            f"{x[:10]}... "
-            f"({seller_counts[x]} orders)"
+        eligible_sellers,
+        format_func=lambda seller_id: (
+            f"{seller_id[:10]}... "
+            f"({seller_counts[seller_id]} orders)"
         ),
     )
 
@@ -1438,7 +1504,7 @@ elif page == "Seller Lookup":
         == selected_seller
     ]
 
-    seller_order_count = len(seller)
+    seller_total = len(seller)
 
     seller_revenue = (
         seller["revenue"]
@@ -1463,20 +1529,25 @@ elif page == "Seller Lookup":
     )
 
     platform_review = (
-        ALL_ORDERS["review_score"]
+        ALL_ORDERS[
+            "review_score"
+        ]
         .mean()
     )
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4 = st.columns(
+        4,
+        gap="medium",
+    )
 
     c1.metric(
         "Orders",
-        f"{seller_order_count:,}"
+        f"{seller_total:,}",
     )
 
     c2.metric(
         "Revenue",
-        f"{seller_revenue:,.0f} BRL"
+        f"{seller_revenue:,.0f} BRL",
     )
 
     c3.metric(
@@ -1506,7 +1577,7 @@ elif page == "Seller Lookup":
 
     left, right = st.columns(
         2,
-        gap="medium"
+        gap="medium",
     )
 
     late_compare = pd.DataFrame(
@@ -1529,17 +1600,18 @@ elif page == "Seller Lookup":
         text="Late rate (%)",
         title="Late rate comparison",
         color_discrete_sequence=[
-            "#234A7C"
+            "#173B70"
         ],
     )
 
     fig_late.update_traces(
-        texttemplate="%{text:.1f}%"
+        texttemplate="%{text:.1f}%",
+        textposition="outside",
     )
 
     left.plotly_chart(
         fig_late,
-        use_container_width=True
+        use_container_width=True,
     )
 
     review_compare = pd.DataFrame(
@@ -1555,45 +1627,46 @@ elif page == "Seller Lookup":
         }
     )
 
-    fig_review = px.bar(
+    fig_seller_review = px.bar(
         review_compare,
         x="Group",
         y="Average review",
         text="Average review",
-        title="Review comparison",
+        title="Review score comparison",
         color_discrete_sequence=[
-            "#4C7FB3"
+            "#6995C7"
         ],
     )
 
-    fig_review.update_traces(
-        texttemplate="%{text:.2f}"
+    fig_seller_review.update_traces(
+        texttemplate="%{text:.2f}",
+        textposition="outside",
     )
 
-    fig_review.update_yaxes(
+    fig_seller_review.update_yaxes(
         range=[0, 5]
     )
 
     right.plotly_chart(
-        fig_review,
-        use_container_width=True
+        fig_seller_review,
+        use_container_width=True,
     )
 
     st.subheader(
-        "Late orders"
+        "Late orders for this seller"
     )
 
-    seller_late = (
+    late_seller_orders = (
         seller[
             seller["is_late"]
         ]
         .sort_values(
             "days_late",
-            ascending=False
+            ascending=False,
         )
     )
 
-    if seller_late.empty:
+    if late_seller_orders.empty:
 
         st.success(
             "This seller has no late orders."
@@ -1602,7 +1675,7 @@ elif page == "Seller Lookup":
     else:
 
         st.dataframe(
-            seller_late[
+            late_seller_orders[
                 [
                     "order_id",
                     "purchase_date",
@@ -1617,33 +1690,38 @@ elif page == "Seller Lookup":
 
 
 # ============================================================
-# DATA CLEANING
+# 13. DATA CLEANING
 # ============================================================
 
 elif page == "Data Cleaning":
 
-    st.title("Data Cleaning")
+    st.title(
+        "Data Cleaning"
+    )
 
     st.caption(
-        "Cleaning and preparation decisions used "
+        "Cleaning and preparation steps used "
         "for the Olist analysis."
     )
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(
+        3,
+        gap="medium",
+    )
 
     c1.metric(
         "Raw orders",
-        "99,441"
+        "99,441",
     )
 
     c2.metric(
         "Delivered orders analysed",
-        f"{len(ALL_ORDERS):,}"
+        f"{len(ALL_ORDERS):,}",
     )
 
     c3.metric(
         "Late orders",
-        f"{int(ALL_ORDERS['is_late'].sum()):,}"
+        f"{int(ALL_ORDERS['is_late'].sum()):,}",
     )
 
     cleaning_log = pd.DataFrame(
@@ -1651,7 +1729,7 @@ elif page == "Data Cleaning":
             [
                 1,
                 "Convert date columns",
-                "Needed for date calculations",
+                "Dates are needed for delivery calculations",
                 "99,441",
                 "99,441",
             ],
@@ -1664,14 +1742,14 @@ elif page == "Data Cleaning":
             ],
             [
                 3,
-                "Remove missing delivery date",
+                "Remove missing delivery dates",
                 "Cannot calculate delivery performance",
                 "96,478",
                 "96,470",
             ],
             [
                 4,
-                "Aggregate item prices",
+                "Aggregate item prices per order",
                 "Prevent duplicated revenue",
                 "96,470",
                 "96,470",
@@ -1679,28 +1757,28 @@ elif page == "Data Cleaning":
             [
                 5,
                 "Check extreme delays",
-                "Keep valid extreme observations",
+                "Valid extreme observations are retained",
                 "96,470",
                 "96,470",
             ],
             [
                 6,
-                "Start trend from Jan 2017",
-                "2016 is almost empty",
+                "Start monthly trend in Jan 2017",
+                "2016 contains almost no orders",
                 "24 months",
                 "20 months",
             ],
             [
                 7,
                 "Keep one review per order",
-                "Avoid duplicated reviews",
+                "Prevent duplicated review scores",
                 "99,224",
                 "98,673",
             ],
             [
                 8,
-                "Fill category names",
-                "Avoid missing categories",
+                "Fill missing category names",
+                "Avoid missing product categories",
                 "1,559 missing",
                 "0 missing",
             ],
@@ -1725,12 +1803,12 @@ elif page == "Data Cleaning":
     )
 
     st.subheader(
-        "Late-order definition"
+        "Definition of a late order"
     )
 
     st.info(
-        "An order is late when days_late > 0, "
-        "meaning it arrived after Olist's "
+        "An order is late when `days_late > 0`, "
+        "meaning that it arrived after Olist's "
         "estimated delivery date."
     )
 
@@ -1740,18 +1818,18 @@ elif page == "Data Cleaning":
 
     st.markdown(
         """
-        - One order can contain several items.
-        - Order KPIs are calculated only after collapsing item rows to one order.
-        - Revenue is item price only and excludes freight.
-        - Extreme delivery delays are retained.
+        - One order may contain several products.
+        - Order-level KPIs are calculated after collapsing item rows to one order.
+        - Revenue is the sum of item prices and excludes freight.
+        - Extreme delivery delays are kept because they are valid observations.
         - Orders without reviews remain in delivery analysis.
-        - Review averages exclude missing reviews.
+        - Missing reviews are excluded only from review-score calculations.
         """
     )
 
 
 # ============================================================
-# FOOTER
+# 14. FOOTER
 # ============================================================
 
 st.divider()
