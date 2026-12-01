@@ -25,21 +25,60 @@ st.markdown(
     """
     <style>
 
-    /* APP BACKGROUND */
+    /* ================================
+       GLOBAL
+    ================================ */
+
     .stApp {
         background-color: #F3F6FA;
     }
 
     .block-container {
-        max-width: 1450px;
-        padding-top: 1.4rem;
+        max-width: 1500px;
+        padding-top: 1.1rem;
         padding-bottom: 2rem;
     }
 
-    /* SIDEBAR */
+    /* ================================
+       MAIN TITLE
+    ================================ */
+
+    h1 {
+        color: #173B70 !important;
+        font-size: 3.6rem !important;
+        font-weight: 800 !important;
+        line-height: 1.05 !important;
+        margin-bottom: 0.5rem !important;
+        letter-spacing: -0.5px;
+    }
+
+    h2 {
+        color: #234A7C !important;
+        font-weight: 750 !important;
+    }
+
+    h3 {
+        color: #234A7C !important;
+        font-weight: 700 !important;
+    }
+
+    /* Subtitle under main title */
+    [data-testid="stCaptionContainer"] {
+        color: #6B7280;
+        font-size: 1.05rem;
+    }
+
+    /* ================================
+       SIDEBAR
+    ================================ */
+
     [data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E3EAF3;
+        background-color: #EDF5FC;
+        border-right: 1px solid #D5E3F2;
+    }
+
+    [data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.4rem;
     }
 
     [data-testid="stSidebar"] h1,
@@ -48,67 +87,118 @@ st.markdown(
         color: #173B70 !important;
     }
 
-    /* TITLES */
-    h1 {
+    /* Sidebar normal text */
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: #24496F !important;
+    }
+
+    /* ================================
+       RADIO NAVIGATION
+    ================================ */
+
+    [data-testid="stSidebar"] [role="radiogroup"] {
+        gap: 0.25rem;
+    }
+
+    [data-testid="stSidebar"] [role="radiogroup"] label {
+        padding: 0.45rem 0.65rem;
+        border-radius: 10px;
+        transition: 0.2s;
+    }
+
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background-color: #DCEBFA;
+    }
+
+    /* Radio circle */
+    [data-testid="stSidebar"] input[type="radio"] {
+        accent-color: #5B8FC4 !important;
+    }
+
+    /* ================================
+       SIDEBAR INPUT BOXES
+    ================================ */
+
+    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] [data-baseweb="input"] > div {
+        background-color: #FFFFFF !important;
+        border-color: #C8D9EA !important;
+        border-radius: 12px !important;
+    }
+
+    [data-testid="stSidebar"] input {
+        background-color: #FFFFFF !important;
+    }
+
+    /* Multiselect tags */
+    [data-testid="stSidebar"] span[data-baseweb="tag"] {
+        background-color: #DCEBFA !important;
         color: #173B70 !important;
-        font-weight: 750 !important;
-        font-size: 2rem !important;
     }
 
-    h2, h3 {
-        color: #234A7C !important;
-    }
+    /* ================================
+       KPI CARDS
+    ================================ */
 
-    /* KPI CARDS */
     [data-testid="stMetric"] {
         background-color: #FFFFFF;
-        border: 1px solid #E5EBF2;
-        border-radius: 16px;
-        padding: 18px 20px;
-        min-height: 120px;
-        box-shadow: 0px 3px 12px rgba(25, 59, 112, 0.06);
+        border: 1px solid #DDE7F0;
+        border-radius: 18px;
+        padding: 20px 24px;
+        min-height: 130px;
+        box-shadow: 0px 4px 14px rgba(23, 59, 112, 0.06);
     }
 
     [data-testid="stMetricLabel"] {
-        color: #667085;
-        font-size: 15px;
+        color: #687588;
+        font-size: 16px;
     }
 
     [data-testid="stMetricValue"] {
         color: #173B70;
-        font-weight: 750;
-        font-size: 28px;
+        font-weight: 800;
+        font-size: 31px;
     }
 
-    /* PLOTLY CONTAINER */
+    /* ================================
+       CHART CARDS
+    ================================ */
+
     [data-testid="stPlotlyChart"] {
         background-color: #FFFFFF;
-        border: 1px solid #E5EBF2;
-        border-radius: 16px;
-        padding: 8px;
-        box-shadow: 0px 3px 12px rgba(25, 59, 112, 0.05);
+        border: 1px solid #DDE7F0;
+        border-radius: 18px;
+        padding: 10px;
+        box-shadow: 0px 4px 14px rgba(23, 59, 112, 0.05);
     }
 
-    /* BUTTON */
+    /* ================================
+       BUTTONS
+    ================================ */
+
     .stButton button,
     .stDownloadButton button {
-        background-color: #193B70;
+        background-color: #4F86B9;
         color: #FFFFFF;
         border: none;
-        border-radius: 10px;
-        font-weight: 600;
+        border-radius: 11px;
+        font-weight: 650;
         padding: 0.65rem 1rem;
     }
 
     .stButton button:hover,
     .stDownloadButton button:hover {
-        background-color: #24528D;
+        background-color: #3D73A7;
         color: #FFFFFF;
     }
 
-    /* DATAFRAME */
+    /* ================================
+       DATAFRAME
+    ================================ */
+
     [data-testid="stDataFrame"] {
-        border-radius: 12px;
+        border-radius: 14px;
         overflow: hidden;
     }
 
@@ -120,7 +210,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
 
 # ============================================================
 # DATA PATH
