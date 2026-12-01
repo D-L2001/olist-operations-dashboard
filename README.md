@@ -13,8 +13,8 @@ about 100,000 Olist orders (2016-2018) and recommend actions.
 ## Repository structure
 - `notebook/`: the analysis notebook `olist_analysis.ipynb`
 - `app/`: the Streamlit dashboard (`app.py`, `requirements.txt`)
-- `data/`: cleaned data used by the app (`orders_clean.csv.gz`, `seller_orders_clean.csv.gz`) and the scripts that prepare it
-- `report/`: short report, slides, AI use log and contribution sheet
+- `data/`: cleaned data used by the app (`app_data.csv.gz`, one row per item of a delivered order). The code that creates it is in the last section of the notebook.
+- `report.pdf`, `slides.pdf`, `ai_log.pdf` and the contribution sheet
 
 ## Data
 The dataset is "Brazilian E-Commerce Public Dataset by Olist" on Kaggle. The notebook
