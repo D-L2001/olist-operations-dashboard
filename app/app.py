@@ -75,15 +75,27 @@ st.markdown(
 # ============================================================
 # Data helpers
 # ============================================================
-@st.cache_data(show_spinner=False)
-def load_data() -> pd.DataFrame:
-    """Load the cleaned item-level app dataset."""
-    candidates = [
-        DATA_DIR / "app_data.csv.gz",
-        DATA_DIR / "app_data.csv",
-        ROOT / "app_data.csv.gz",
-        ROOT / "app_data.csv",
-    ]
+@st.cache_data
+def load_data():
+    csv_file = DATA_DIR / "app_data.csv"
+    gz_file = DATA_DIR / "app_data.csv.gz"
+
+    if csv_file.exists():
+        df = pd.read_csv(csv_file)
+    elif gz_file.exists():
+        df = pd.read_csv(gz_file)
+    else:
+        st.error(
+            "Data file not found. Put app_data.csv or app_data.csv.gz "
+            "inside the data/ folder."
+        )
+        st.stop()
+
+    df["order_purchase_timestamp"] = pd.to_datetime(
+        df["order_purchase_timestamp"]
+    )
+
+    return df
     file_path = next((p for p in candidates if p.exists()), None)
     if file_path is None:
         st.error("Data file not found. Put app_data.csv or app_data.csv.gz inside the data/ folder.")
