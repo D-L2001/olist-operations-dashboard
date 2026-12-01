@@ -489,6 +489,9 @@ DELAY_ORDER = [
 # AI SUMMARY
 # ============================================================
 
+import time
+import random
+
 def ai_summary(facts):
 
     try:
@@ -497,7 +500,7 @@ def ai_summary(facts):
     except Exception:
         return (
             "Gemini API key is not configured. "
-            "Add GEMINI_API_KEY in Streamlit Secrets."
+            "Please add GEMINI_API_KEY in Streamlit Secrets."
         )
 
     try:
@@ -513,67 +516,61 @@ def ai_summary(facts):
         )
 
         prompt = f"""
-You are a business analyst supporting the COO of Olist,
-a Brazilian e-commerce marketplace.
+You are a business analyst supporting the COO of Olist.
 
-Use ONLY the figures provided below.
-Do not invent any number.
+Use ONLY the figures below.
+Do not invent any numbers.
 
-Write a concise executive summary in simple English.
-
-Use four bullet points:
+Write four short bullet points:
 1. Main finding
 2. Main operational risk
 3. Recommended action
 4. Interpretation caution
 
-Important:
-Late deliveries are associated with lower reviews,
-but this does not prove that late delivery is the only cause.
+Late delivery is associated with lower reviews,
+but association does not prove causation.
 
-Current dashboard figures:
-
+DATA:
 {facts}
 """
 
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt
-        )
+        max_retries = 3
 
-        return response.text
+        for attempt in range(max_retries):
+
+            try:
+
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt
+                )
+
+                return response.text
+
+            except Exception as e:
+
+                error_text = str(e)
+
+                if "503" in error_text or "UNAVAILABLE" in error_text:
+
+                    if attempt < max_retries - 1:
+
+                        wait_time = (2 ** attempt) + random.random()
+
+                        time.sleep(wait_time)
+
+                        continue
+
+                raise e
 
     except Exception as e:
 
         return (
-            "AI analysis unavailable.\n\n"
-            f"Error: {e}"
+            "AI analysis is temporarily unavailable. "
+            "Gemini may be experiencing high demand. "
+            "Please try again shortly.\n\n"
+            f"Technical detail: {e}"
         )
-
-
-# ============================================================
-# LOAD
-# ============================================================
-
-DATA = load_data()
-ALL_ORDERS = make_order_table(DATA)
-
-
-# ============================================================
-# SIDEBAR NAVIGATION
-# ============================================================
-
-st.sidebar.markdown("## 📦 Olist Operations")
-
-page = st.sidebar.radio(
-    "Page",
-    [
-        "Dashboard",
-        "Statistical Test",
-        "Seller Lookup",
-        "Data Cleaning",
-    ]
-)
 
 
 # ============================================================
