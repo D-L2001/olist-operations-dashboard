@@ -4,7 +4,7 @@
   order (110,189 rows, 96,470 orders, Sep 2016 to Aug 2018).
 - Raw data: "Brazilian E-Commerce Public Dataset by Olist" on Kaggle.
 
-## Cleaning steps (full code in notebook/olist_analysis.ipynb, section 2 and 10)
+## Cleaning steps (full code in notebook/olist_analysis.ipynb, sections 2 to 7; the log table is in section 10)
 1. Convert date columns to datetime (99,441 to 99,441 orders)
 2. Keep delivered orders only (99,441 to 96,478)
 3. Drop orders with no delivery date (96,478 to 96,470)
