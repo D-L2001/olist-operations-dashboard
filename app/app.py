@@ -61,7 +61,7 @@ all_orders = order_table(data)
 
 # ------------------------------------------------------------- sidebar ----
 st.sidebar.title("Olist Operations")
-page = st.sidebar.radio("Page", ["Dashboard", "Seller look-up"])
+page = st.sidebar.radio("Page", ["Dashboard", "Data cleaning", "Seller look-up"])
 
 
 # ----------------------------------------------------------- dashboard ----
@@ -173,6 +173,82 @@ def dashboard():
     st.caption(f"{len(f):,} item rows from {len(orders):,} orders in this download.")
 
 
+
+# ------------------------------------------------------- cleaning page ----
+# The cleaning log is copied from section 10 of the notebook (olist_analysis.ipynb).
+CLEANING_LOG = pd.DataFrame([
+    ("1", "Convert date columns to datetime", "Needed to subtract and resample dates", "orders", 99441, 99441),
+    ("2", "Keep delivered orders only", "Only delivered orders can be late", "orders", 99441, 96478),
+    ("3", "Drop orders with no delivery date", "Cannot calculate delivery time", "orders", 96478, 96470),
+    ("4", "Merge item prices into orders", "Needed revenue per order (sum of item prices)", "orders", 96470, 96470),
+    ("5", "Check extreme delays (>30 days late)", "360 real late orders kept in all calculations; delay-size charts capped at 30 days", "orders", 96470, 96470),
+    ("6", "Start monthly trend from Jan 2017", "Sep-Dec 2016 have almost no orders (incomplete start of data)", "months", 24, 20),
+    ("7", "Keep one review per order", "Some orders have several reviews", "reviews", 99224, 98673),
+    ("8", "Fill missing category names", "1,537 items have no category, 22 have no English name", "items missing a name", 1559, 0),
+], columns=["Step", "What we did", "Why", "Counts", "Before", "After"])
+CLEANING_LOG["Removed"] = CLEANING_LOG["Before"] - CLEANING_LOG["After"]
+
+
+def cleaning_page():
+    st.title("Data cleaning")
+    st.caption("Every cleaning step is logged with a reason and the counts before and after, "
+               "so any number in this app can be traced back to the raw data. "
+               "The full code is in the notebook (notebook/olist_analysis.ipynb).")
+
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Raw orders", "99,441")
+    c2.metric("Delivered orders analysed", f"{len(all_orders):,}")
+    c3.metric("Removed", f"{99441 - len(all_orders):,}")
+
+    st.subheader("Cleaning log")
+    log = CLEANING_LOG.copy()
+    for col in ["Before", "After", "Removed"]:
+        log[col] = log[col].map(lambda v: f"{v:,}")
+    st.dataframe(log, use_container_width=True, hide_index=True)
+    st.caption("Steps 1-5 count orders. Step 6 counts months, step 7 counts reviews and "
+               "step 8 counts items with a missing category name.")
+
+    steps = CLEANING_LOG.iloc[:3]
+    fig = px.bar(steps, x="What we did", y="After", text=steps["After"].map("{:,}".format),
+                 title="Orders left after each cleaning step",
+                 labels={"After": "Orders", "What we did": "Cleaning step"})
+    fig.update_yaxes(range=[90000, 100000])
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("The vertical axis starts at 90,000 so the small drops are visible. "
+               "Cancelled, shipped and unavailable orders (2,963) and 8 delivered orders without a delivery date were removed.")
+
+    st.subheader("How we define a late order")
+    late_n = int(all_orders["is_late"].sum())
+    st.write(f"An order is **late** if it was delivered after its estimated delivery date, measured in "
+             f"exact days (`days_late > 0`). This gives **{late_n:,} late orders, "
+             f"{all_orders['is_late'].mean() * 100:.2f}%** of {len(all_orders):,}. "
+             "Counting whole days only would treat an order that arrives a few hours late as on time "
+             "and give 6.77%, so we use the exact difference.")
+
+    st.subheader("Other choices")
+    st.markdown(
+        "- **One row per order.** An order can have several items and several reviews, so item prices are "
+        "added up per order and only the latest review is kept before merging. This stops revenue and counts "
+        "from being repeated. The row count stays at 96,470 after the merge.\n"
+        "- **Extreme delays are kept.** 360 orders (0.37%) were more than 30 days late. They are real, so they "
+        "stay in every calculation. Only the delay histogram is cut at 30 days.\n"
+        "- **Revenue is item price only.** Freight is not included.\n"
+        "- **Orders without a review (646, 0.7%)** are left out of review averages only. "
+        "They still count in the late-rate figures.\n"
+        "- **No invented numbers.** Missing values are filled only for category names (English name, then "
+        "Portuguese name, then \"unknown\"); no other value is filled in.")
+
+    with st.expander("Columns used in this app"):
+        st.markdown(
+            "- `order_id`, `seller_id`: keys that link the tables\n"
+            "- `order_purchase_timestamp`: when the order was placed (used for the date filter and monthly trend)\n"
+            "- `customer_state`: Brazilian state of the customer\n"
+            "- `category`: English product category (or \"unknown\")\n"
+            "- `price`: item price in BRL (revenue = sum of item prices)\n"
+            "- `days_late`: delivered date minus estimated date, in days; negative means early\n"
+            "- `is_late`: True when `days_late` is above 0\n"
+            "- `review_score`: the order's latest review, 1 to 5 stars")
+
 # ----------------------------------------------------------- seller page ----
 def seller_page():
     st.title("Seller look-up")
@@ -229,5 +305,7 @@ def seller_page():
 
 if page == "Dashboard":
     dashboard()
+elif page == "Data cleaning":
+    cleaning_page()
 else:
     seller_page()
