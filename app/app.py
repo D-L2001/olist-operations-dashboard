@@ -429,37 +429,93 @@ DELAY_ORDER = [
 
 
 # ============================================================
-# 7. GEMINI AI
+# 7. AI (GROQ)
+# One helper sends a prompt to Groq. The key lives in Streamlit Secrets.
 # ============================================================
 
-def ai_summary(facts):
+def ask_ai(prompt):
 
     try:
-        api_key = st.secrets["GEMINI_API_KEY"]
+        api_key = st.secrets["GROQ_API_KEY"]
 
     except Exception:
         return (
             "AI is not configured yet. "
-            "Please add GEMINI_API_KEY in Streamlit Secrets."
+            "Please add GROQ_API_KEY in Streamlit Secrets."
         )
 
     try:
-        from google import genai
+        from openai import OpenAI
 
     except ImportError:
         return (
-            "google-genai is not installed. "
-            "Add google-genai to requirements.txt."
+            "The openai package is not installed. "
+            "Add openai to requirements.txt."
         )
 
     model_name = st.secrets.get(
-        "GEMINI_MODEL",
-        "gemini-3.7-flash",
+        "GROQ_MODEL",
+        "openai/gpt-oss-120b",
     )
 
-    client = genai.Client(
-        api_key=api_key
+    client = OpenAI(
+        base_url="https://api.groq.com/openai/v1",
+        api_key=api_key,
     )
+
+    for attempt in range(2):
+
+        try:
+
+            response = client.chat.completions.create(
+                model=model_name,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": prompt,
+                    }
+                ],
+            )
+
+            text = response.choices[0].message.content
+
+            if text:
+                return text
+
+            return (
+                "The AI returned an empty answer. "
+                "Please try again."
+            )
+
+        except Exception as e:
+
+            error_text = str(e)
+
+            if (
+                "429" in error_text
+                or "rate" in error_text.lower()
+            ):
+                return (
+                    "The AI usage limit was reached. "
+                    "Please wait a minute and try again."
+                )
+
+            is_temporary = (
+                "503" in error_text
+                or "overloaded" in error_text.lower()
+            )
+
+            if is_temporary and attempt == 0:
+                time.sleep(2 + random.uniform(0.2, 0.8))
+                continue
+
+            return (
+                "The AI is not available right now.\n\n"
+                f"Technical detail: {error_text[:200]}"
+            )
+
+
+def ai_summary(facts):
 
     prompt = f"""
 You are a business analyst supporting the COO of Olist,
@@ -484,58 +540,7 @@ CURRENT DASHBOARD DATA
 {facts}
 """
 
-    max_retries = 3
-
-    for attempt in range(max_retries):
-
-        try:
-
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-            )
-
-            if response.text:
-                return response.text
-
-            return (
-                "Gemini returned an empty response. "
-                "Please try again."
-            )
-
-        except Exception as e:
-
-            error_text = str(e)
-
-            is_temporary = (
-                "503" in error_text
-                or "UNAVAILABLE" in error_text
-                or "high demand" in error_text.lower()
-            )
-
-            if (
-                is_temporary
-                and attempt < max_retries - 1
-            ):
-
-                wait_seconds = (
-                    2 ** attempt
-                    + random.uniform(0.2, 0.8)
-                )
-
-                time.sleep(wait_seconds)
-                continue
-
-            if is_temporary:
-                return (
-                    "Gemini is temporarily busy because of high demand. "
-                    "Please click the AI button again later."
-                )
-
-            return (
-                "AI analysis unavailable.\n\n"
-                f"Technical detail: {e}"
-            )
+    return ask_ai(prompt)
 
 
 # ============================================================
@@ -544,6 +549,211 @@ CURRENT DASHBOARD DATA
 
 DATA = load_data()
 ALL_ORDERS = make_order_table(DATA)
+
+
+# ============================================================
+# 8B. ASK THE DATA (AI CHAT)
+# The AI never sees raw orders. It reads small summary tables
+# built from the data and must answer only from them.
+# ============================================================
+
+@st.cache_data
+def chat_facts():
+
+    data = load_data()
+    orders = make_order_table(data)
+
+    orders["delay_group"] = orders["days_late"].apply(delay_band)
+    orders["ym"] = orders["month"].dt.strftime("%Y-%m")
+
+    def rate_table(df, by):
+
+        table = df.groupby(by).agg(
+            orders=("order_id", "count"),
+            late_orders=("is_late", "sum"),
+            late_rate_pct=("is_late", "mean"),
+            avg_review=("review_score", "mean"),
+            revenue_brl=("revenue", "sum"),
+        )
+
+        table["late_rate_pct"] = (
+            table["late_rate_pct"] * 100
+        ).round(1)
+
+        return table.round(2)
+
+    by_state = rate_table(
+        orders,
+        "customer_state",
+    ).sort_values(
+        "late_rate_pct",
+        ascending=False,
+    )
+
+    by_month = rate_table(
+        orders[orders["month"] >= pd.Timestamp("2017-01-01")],
+        "ym",
+    )
+
+    by_delay = (
+        orders
+        .groupby("delay_group")
+        .agg(
+            reviewed_orders=("review_score", "count"),
+            avg_review=("review_score", "mean"),
+        )
+        .round(2)
+        .reindex(DELAY_ORDER)
+    )
+
+    order_category = (
+        data
+        .groupby(["order_id", "category"], as_index=False)
+        .agg(
+            price=("price", "sum"),
+            is_late=("is_late", "first"),
+            review_score=("review_score", "first"),
+        )
+    )
+
+    by_category = order_category.groupby("category").agg(
+        orders=("order_id", "count"),
+        revenue_brl=("price", "sum"),
+        late_rate_pct=("is_late", "mean"),
+        avg_review=("review_score", "mean"),
+    )
+
+    by_category["late_rate_pct"] = (
+        by_category["late_rate_pct"] * 100
+    ).round(1)
+
+    by_category = (
+        by_category[by_category["orders"] >= 100]
+        .sort_values("revenue_brl", ascending=False)
+        .round(2)
+    )
+
+    seller_orders = (
+        data
+        .groupby(["seller_id", "order_id"], as_index=False)
+        .agg(is_late=("is_late", "first"))
+    )
+
+    by_seller = seller_orders.groupby("seller_id").agg(
+        orders=("order_id", "count"),
+        late_rate_pct=("is_late", "mean"),
+    )
+
+    by_seller = by_seller[by_seller["orders"] >= 30]
+
+    by_seller["late_rate_pct"] = (
+        by_seller["late_rate_pct"] * 100
+    ).round(1)
+
+    worst_sellers = (
+        by_seller
+        .sort_values("late_rate_pct", ascending=False)
+        .head(15)
+    )
+
+    worst_sellers.index = [
+        seller_id[:6]
+        for seller_id in worst_sellers.index
+    ]
+
+    worst_sellers.index.name = "seller_id_start"
+
+    return (
+        f"OVERALL: {len(orders):,} delivered orders, "
+        f"{int(orders['is_late'].sum()):,} late "
+        f"({orders['is_late'].mean() * 100:.2f}%), "
+        f"revenue {data['price'].sum():,.0f} BRL (item prices only), "
+        f"average review {orders['review_score'].mean():.2f}.\n\n"
+        "BY CUSTOMER STATE:\n"
+        + by_state.to_csv()
+        + "\nBY PURCHASE MONTH (from Jan 2017):\n"
+        + by_month.to_csv()
+        + "\nREVIEW BY DELAY GROUP (orders with a review):\n"
+        + by_delay.to_csv()
+        + "\nCATEGORIES WITH AT LEAST 100 ORDERS:\n"
+        + by_category.to_csv()
+        + f"\nSELLERS: {len(by_seller)} sellers have 30+ orders. "
+        "The 15 highest late rates (first 6 characters of the seller ID):\n"
+        + worst_sellers.to_csv()
+    )
+
+
+def chat_page():
+
+    st.title(
+        "Ask the data"
+    )
+
+    st.caption(
+        "An AI assistant answers from summary tables built from "
+        "our Olist data. Check important numbers against the dashboard."
+    )
+
+    if "chat" not in st.session_state:
+        st.session_state.chat = []
+
+    for message in st.session_state.chat:
+
+        with st.chat_message(message["role"]):
+            st.markdown(message["text"])
+
+    question = st.chat_input(
+        "Ask about Olist deliveries, e.g. "
+        "Which state has the highest late rate?"
+    )
+
+    if question:
+
+        st.session_state.chat.append(
+            {"role": "user", "text": question}
+        )
+
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        history = "\n".join(
+            f"{m['role']}: {m['text']}"
+            for m in st.session_state.chat[-7:-1]
+        )
+
+        prompt = (
+            "You are a data assistant for the COO of Olist, "
+            "a Brazilian online marketplace. "
+            "Answer ONLY from the data tables below. "
+            "Use only numbers that appear in the tables. "
+            "If the answer is not in the tables, say you cannot "
+            "answer it from this data. "
+            "Say late deliveries are 'associated with' lower reviews, "
+            "never that they 'cause' them. "
+            "Money is in BRL. Keep the answer under 120 words.\n\n"
+            "DATA TABLES\n"
+            + chat_facts()
+            + "\nCONVERSATION SO FAR\n"
+            + history
+            + "\n\nQUESTION: "
+            + question
+        )
+
+        with st.chat_message("assistant"):
+
+            with st.spinner("Thinking..."):
+                answer = ask_ai(prompt)
+
+            st.markdown(answer)
+
+        st.session_state.chat.append(
+            {"role": "assistant", "text": answer}
+        )
+
+    if st.session_state.chat and st.button("Clear chat"):
+
+        st.session_state.chat = []
+        st.rerun()
 
 
 # ============================================================
@@ -561,6 +771,7 @@ page = st.sidebar.radio(
         "Statistical Test",
         "Seller Lookup",
         "Data Cleaning",
+        "Ask the data",
     ],
 )
 
@@ -1133,7 +1344,7 @@ if page == "Dashboard":
     )
 
     st.caption(
-        "Only aggregate figures are sent to Gemini; "
+        "Only aggregate figures are sent to the AI model; "
         "raw order-level data is not sent."
     )
 
@@ -1192,7 +1403,7 @@ if page == "Dashboard":
             )
 
         with st.spinner(
-            "Gemini is analysing the current results..."
+            "The AI is analysing the current results..."
         ):
 
             result = ai_summary(
@@ -1829,7 +2040,16 @@ elif page == "Data Cleaning":
 
 
 # ============================================================
-# 14. FOOTER
+# 14. ASK THE DATA
+# ============================================================
+
+elif page == "Ask the data":
+
+    chat_page()
+
+
+# ============================================================
+# 15. FOOTER
 # ============================================================
 
 st.divider()
