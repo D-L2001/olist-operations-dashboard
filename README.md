@@ -23,7 +23,7 @@ downloads it automatically with `kagglehub` (a Kaggle account may be needed).
 ## How to run
 1. Notebook: open `notebook/olist_analysis.ipynb` in Google Colab or Jupyter and choose Run All.
 2. App: `pip install -r app/requirements.txt`, then `streamlit run app/app.py`
-3. Live app: (https://olist-operations-dashboard.streamlit.app/?fbclid=PAVERFWAV9FWJleHRuA2FlbQIxMABwZG9mAmZkaWQWUTXUKcrDbTeKqDiFE0q9l9t0wfxGNnNydGMGYXBwX2lkDzEyNDAyNDU3NDI4NzQxNAABp8dgFPs2OzSzn__lJNZN5ab3v-J2du3THe165YiGmWV3Eu8SuzkMHqXl0mqV_aem_pNS0308xoCkcjEfZg3a8Aw)
+3. Live app: (https://olist-operations-dashboard.streamlit.app/)
 
 ## Team
 Toe Toe Hsu Zin, Mirzamadinov Asrorjon Anvarjon Ugli, Bobomurodova Shakhnozabonu Askarali Ki, Bui Thi Dieu Linh
